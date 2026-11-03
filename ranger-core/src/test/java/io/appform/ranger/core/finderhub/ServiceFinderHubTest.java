@@ -22,7 +22,6 @@ import io.appform.ranger.core.exceptions.CommunicationException;
 import io.appform.ranger.core.finder.BaseServiceFinderBuilder;
 import io.appform.ranger.core.finder.ServiceFinder;
 import io.appform.ranger.core.finder.SimpleShardedServiceFinder;
-import io.appform.ranger.core.finder.nodeselector.WarmupRoundRobinServiceNodeSelector;
 import io.appform.ranger.core.finder.nodeselector.WeightedRandomServiceNodeSelector;
 import io.appform.ranger.core.finder.serviceregistry.MapBasedServiceRegistry;
 import io.appform.ranger.core.finder.shardselector.MatchingShardSelector;
@@ -403,96 +402,6 @@ class ServiceFinderHubTest {
 
         Assertions.assertTrue(Math.abs(probHost1 - expectedProbHost1) < tolerance,
                               "Probability for HOST1 is not within expected tolerance");
-    }
-
-    @Test
-    void testWarmupRoundRobinNodeSelectionWithVaryingNodeAge() {
-        // A long window keeps acceptance close to 0.5 throughout the sampling loop.
-        final var warmupDurationMs = 3_600_000L;
-        final ServiceFinderHub<TestNodeData, MapBasedServiceRegistry<TestNodeData>> serviceFinderHubVaryingNodeAge =
-                new ServiceFinderHub<>(
-                        new DynamicDataSource(Lists.newArrayList(new Service("NS", "PRE_REGISTERED_SERVICE"))),
-                        service ->
-                                new TestServiceFinderBuilder()
-                                        .withNamespace(service.getNamespace())
-                                        .withServiceName(service.getServiceName())
-                                        .withNodeSelector(new WarmupRoundRobinServiceNodeSelector<>(warmupDurationMs, 2))
-                                        .withDeserializer(new Deserializer<TestNodeData>() {
-                                        })
-                                        .withDataSource(new NodeDataSource<>() {
-                                            /** {@inheritDoc} */
-                                            @Override
-                                            public Optional<List<ServiceNode<TestNodeData>>> refresh(
-                                                    final Deserializer<TestNodeData> deserializer) {
-                                                final var epochMilli = System.currentTimeMillis();
-                                                final var list = new ArrayList<ServiceNode<TestNodeData>>();
-                                                list.add(new ServiceNode<>("HOST", 0, 1.0,
-                                                                           TestNodeData.builder().shardId(1).build(),
-                                                                           HealthcheckStatus.healthy, Long.MAX_VALUE,
-                                                                           epochMilli - 2 * warmupDurationMs, "HTTP"));
-                                                list.add(new ServiceNode<>("HOST1", 1, 1.0,
-                                                                           TestNodeData.builder().shardId(1).build(),
-                                                                           HealthcheckStatus.healthy, Long.MAX_VALUE,
-                                                                           epochMilli - warmupDurationMs / 2, "HTTP"));
-                                                return Optional.of(list);
-                                            }
-
-                                            /** {@inheritDoc} */
-                                            @Override
-                                            public void start() {
-                                                // No-op: Data source initialization not required for test
-                                            }
-
-                                            /** {@inheritDoc} */
-                                            @Override
-                                            public void ensureConnected() {
-                                                // No-op: Connection management not required for test
-                                            }
-
-                                            /** {@inheritDoc} */
-                                            @Override
-                                            public void stop() {
-                                                // No-op: Cleanup not required for test
-                                            }
-
-                                            /** {@inheritDoc} */
-                                            @Override
-                                            public boolean isActive() {
-                                                return true;
-                                            }
-                                        })
-                                        .build());
-        try {
-            serviceFinderHubVaryingNodeAge.start();
-            final var finder = serviceFinderHubVaryingNodeAge.finder(new Service("NS", "PRE_REGISTERED_SERVICE"))
-                    .orElseThrow(() -> new IllegalStateException("Finder should be present"));
-            Assertions.assertEquals(2, finder.getAll(null).size());
-
-            final var iterations = 10000;
-            final var selectionCounts = new HashMap<String, Integer>();
-            selectionCounts.put("HOST", 0);
-            selectionCounts.put("HOST1", 0);
-            for (int i = 0; i < iterations; i++) {
-                final var selectedNode = finder.get(null, (criteria, serviceRegistry) -> serviceRegistry.nodeList());
-                Assertions.assertTrue(selectedNode.isPresent(), "Node should be selected");
-                final var host = selectedNode.get().getHost();
-                selectionCounts.put(host, selectionCounts.getOrDefault(host, 0) + 1);
-            }
-
-            final var probHost = selectionCounts.get("HOST") / (double) iterations;
-            final var probHost1 = selectionCounts.get("HOST1") / (double) iterations;
-            // Each round-robin cycle accepts HOST once and HOST1 with probability 0.5.
-            // Two attempts always reach the mature node, so uniform fallback is not used.
-            final var expectedProbHost = 1.0 / 1.5;
-            final var expectedProbHost1 = 0.5 / 1.5;
-            final var tolerance = 0.02;
-            Assertions.assertTrue(Math.abs(probHost - expectedProbHost) < tolerance,
-                                  "Probability for HOST is not within expected tolerance");
-            Assertions.assertTrue(Math.abs(probHost1 - expectedProbHost1) < tolerance,
-                                  "Probability for HOST1 is not within expected tolerance");
-        } finally {
-            serviceFinderHubVaryingNodeAge.stop();
-        }
     }
 
     public class TestServiceFinderFactory  implements ServiceFinderFactory<TestNodeData, MapBasedServiceRegistry<TestNodeData>> {

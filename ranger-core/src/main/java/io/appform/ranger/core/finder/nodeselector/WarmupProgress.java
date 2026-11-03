@@ -2,7 +2,7 @@ package io.appform.ranger.core.finder.nodeselector;
 
 import io.appform.ranger.core.model.ServiceNode;
 
-/** Linear warm-up progress shared by warm-up aware selectors and weight enrichers. */
+/** Linear warm-up progress of a node, based on how long it has been healthy. */
 public final class WarmupProgress {
 
     private WarmupProgress() {
