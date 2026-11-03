@@ -59,8 +59,8 @@ configuration wrapper is needed.
 | --- | --- | --- |
 | `weighted` | `WeightedNodeSelectorConfig` | `minNodeAgeMs: 60000`, `weightedSelectionThreshold: 10`. |
 
-Only weighted selection currently has a configuration subtype. Random, round-robin, and warm-up
-round-robin selectors remain available directly through their constructors.
+Only weighted selection currently has a configuration subtype. Random and round-robin selectors
+remain available directly through their constructors.
 
 For example, an application can expose a `nodeSelector` field of type `NodeSelectorConfig`:
 
