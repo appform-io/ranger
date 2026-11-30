@@ -92,8 +92,23 @@ and probabilistic two-node selection above it. The time-based weight increases l
 zero to one and is multiplied by the node's routing weight. Pair-local probabilities differ
 from exact pool-wide probabilities.
 
-Setting `minNodeAgeMs` to zero disables age-based warm-up.
+Setting `minNodeAgeMs` to zero disables age-based warm-up for nodes that do not publish their own duration.
 Warm-up weights are relative preferences, not absolute request-rate limits.
+
+#### Callee-defined warm-up
+
+The service being called decides how long its nodes warm up, so every caller ramps traffic to a new
+node the same way. A provider publishes `warmupDurationMs` (0 to 600000; zero disables warm-up) on its
+`ServiceNode`:
+
+- Programmatic providers: `withWarmupDurationMs(30_000L)` on the service provider builder.
+- Discovery bundle: `warmupDurationMs: 30000` in `ServiceDiscoveryConfiguration`.
+- Drove: the `drove-warmup-duration` app tag.
+
+A node's published value always wins over the caller's `minNodeAgeMs`; callers cannot override it.
+`minNodeAgeMs` is deprecated and only applies to nodes that publish nothing (older providers, Drove
+apps without the tag). It will be removed in the next major release. Published values above 600000 are
+capped and negative values are ignored. `weightedSelectionThreshold` remains a caller setting.
 
 Each factory call returns a fresh selector. This configuration does not change finder defaults.
 Existing selector constructors remain available, except for the removed

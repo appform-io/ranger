@@ -29,6 +29,7 @@ import java.util.function.Function;
 
 import static io.appform.ranger.drove.Constants.DROVE_HEALTHY_SINCE_TAG;
 import static io.appform.ranger.drove.Constants.DROVE_ROUTING_WEIGHT_TAG;
+import static io.appform.ranger.drove.Constants.DROVE_WARMUP_DURATION_TAG;
 
 /**
  *
@@ -59,7 +60,10 @@ public abstract class DroveResponseDataDeserializer<T> implements Deserializer<T
                                                                       resolveTagValue(appEndpoints.getTags(),
                                                                                       DROVE_HEALTHY_SINCE_TAG,
                                                                                       0L, Long::parseLong),
-                                                                      endpoint.getPortType().name());
+                                                                      endpoint.getPortType().name(),
+                                                                      resolveTagValue(appEndpoints.getTags(),
+                                                                                      DROVE_WARMUP_DURATION_TAG,
+                                                                                      null, Long::valueOf));
                                          }))
                 .filter(Objects::nonNull)
                 .toList();
