@@ -50,7 +50,7 @@ class ServiceNodeSelectorFactoryTest {
     @Test
     void rejectsOutOfBoundsConfig() {
         final var config = WeightedNodeSelectorConfig.builder()
-                .minNodeAgeMs(WeightedNodeSelectorConfig.MIN_NODE_AGE_MS_UPPER_BOUND + 1)
+                .minNodeAgeMs(ServiceNode.MAX_WARMUP_DURATION_MS + 1)
                 .build();
 
         assertThrows(IllegalArgumentException.class, () -> ServiceNodeSelectorFactory.create(config));

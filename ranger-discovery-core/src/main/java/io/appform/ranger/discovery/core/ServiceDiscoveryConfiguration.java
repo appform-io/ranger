@@ -17,6 +17,7 @@
 package io.appform.ranger.discovery.core;
 
 import com.google.common.base.Strings;
+import io.appform.ranger.core.model.ServiceNode;
 import lombok.Builder;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -78,6 +79,13 @@ public class ServiceDiscoveryConfiguration {
 
     private int dropwizardCheckStaleness;
 
+    /**
+     * Warm-up duration published for this service's nodes; null leaves it to each caller's fallback.
+     */
+    @Min(0)
+    @Max(ServiceNode.MAX_WARMUP_DURATION_MS)
+    private Long warmupDurationMs;
+
     private Set<String> tags;
 
     @Builder
@@ -93,7 +101,8 @@ public class ServiceDiscoveryConfiguration {
                                          boolean initialRotationStatus,
                                          int dropwizardCheckInterval,
                                          int dropwizardCheckStaleness,
-                                         Set<String> tags) {
+                                         Set<String> tags,
+                                         Long warmupDurationMs) {
         this.namespace = Strings.isNullOrEmpty(namespace)
                          ? Constants.DEFAULT_NAMESPACE
                          : namespace;
@@ -117,5 +126,6 @@ public class ServiceDiscoveryConfiguration {
                                        : dropwizardCheckInterval;
         this.dropwizardCheckStaleness = dropwizardCheckStaleness;
         this.tags = tags;
+        this.warmupDurationMs = warmupDurationMs;
     }
 }

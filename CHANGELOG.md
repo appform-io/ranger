@@ -1,6 +1,14 @@
 # Changelog
 All notable changes to this project will be documented in this file.
 
+## [Unreleased]
+- Callee-defined warm-up: providers publish `warmupDurationMs` on `ServiceNode` (builder `withWarmupDurationMs`,
+  discovery bundle `warmupDurationMs`, Drove tag `drove-warmup-duration`). A node's published value wins over the
+  caller's `WeightedNodeSelectorConfig.minNodeAgeMs`.
+- `minNodeAgeMs` is deprecated and is now only a fallback for nodes that publish no duration; it will be removed in
+  the next major release. Behaviour change: a caller's `minNodeAgeMs: 0` no longer disables warm-up for callees
+  that publish a duration.
+
 ## [1.1.2]
 - Check if Zookeeper Client is connected to consider ZkNodeDataSource as active
 - Change RetryPolicy from RetryForever to bounded RetryUntilElapsed for curator corresponding to zk upstreams in RangerHubServerBundle

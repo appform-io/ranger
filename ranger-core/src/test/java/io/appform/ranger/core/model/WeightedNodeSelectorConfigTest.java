@@ -7,8 +7,7 @@ import org.junit.jupiter.api.Test;
 
 import static io.appform.ranger.core.finder.nodeselector.WeightedRandomServiceNodeSelector.DEFAULT_MIN_NODE_AGE;
 import static io.appform.ranger.core.finder.nodeselector.WeightedRandomServiceNodeSelector.DEFAULT_WEIGHTED_SELECTION_MIN_NODES_THRESHOLD;
-import static io.appform.ranger.core.model.WeightedNodeSelectorConfig.MIN_NODE_AGE_MS_LOWER_BOUND;
-import static io.appform.ranger.core.model.WeightedNodeSelectorConfig.MIN_NODE_AGE_MS_UPPER_BOUND;
+import static io.appform.ranger.core.model.ServiceNode.MAX_WARMUP_DURATION_MS;
 import static io.appform.ranger.core.model.WeightedNodeSelectorConfig.WEIGHTED_SELECTION_THRESHOLD_LOWER_BOUND;
 import static io.appform.ranger.core.model.WeightedNodeSelectorConfig.WEIGHTED_SELECTION_THRESHOLD_UPPER_BOUND;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
@@ -90,16 +89,16 @@ class WeightedNodeSelectorConfigTest {
 
     @Test
     void validateAcceptsInclusiveBounds() {
-        assertDoesNotThrow(() -> config(MIN_NODE_AGE_MS_LOWER_BOUND, WEIGHTED_SELECTION_THRESHOLD_LOWER_BOUND)
+        assertDoesNotThrow(() -> config(0L, WEIGHTED_SELECTION_THRESHOLD_LOWER_BOUND)
                 .validate());
-        assertDoesNotThrow(() -> config(MIN_NODE_AGE_MS_UPPER_BOUND, WEIGHTED_SELECTION_THRESHOLD_UPPER_BOUND)
+        assertDoesNotThrow(() -> config(MAX_WARMUP_DURATION_MS, WEIGHTED_SELECTION_THRESHOLD_UPPER_BOUND)
                 .validate());
     }
 
     @Test
     void validateRejectsMinNodeAgeOutsideBounds() {
-        final var belowLower = config(MIN_NODE_AGE_MS_LOWER_BOUND - 1, WEIGHTED_SELECTION_THRESHOLD_LOWER_BOUND);
-        final var aboveUpper = config(MIN_NODE_AGE_MS_UPPER_BOUND + 1, WEIGHTED_SELECTION_THRESHOLD_LOWER_BOUND);
+        final var belowLower = config(-1L, WEIGHTED_SELECTION_THRESHOLD_LOWER_BOUND);
+        final var aboveUpper = config(MAX_WARMUP_DURATION_MS + 1, WEIGHTED_SELECTION_THRESHOLD_LOWER_BOUND);
 
         assertThrows(IllegalArgumentException.class, belowLower::validate);
         assertThrows(IllegalArgumentException.class, aboveUpper::validate);
@@ -107,8 +106,8 @@ class WeightedNodeSelectorConfigTest {
 
     @Test
     void validateRejectsThresholdOutsideBounds() {
-        final var belowLower = config(MIN_NODE_AGE_MS_LOWER_BOUND, WEIGHTED_SELECTION_THRESHOLD_LOWER_BOUND - 1);
-        final var aboveUpper = config(MIN_NODE_AGE_MS_LOWER_BOUND, WEIGHTED_SELECTION_THRESHOLD_UPPER_BOUND + 1);
+        final var belowLower = config(0L, WEIGHTED_SELECTION_THRESHOLD_LOWER_BOUND - 1);
+        final var aboveUpper = config(0L, WEIGHTED_SELECTION_THRESHOLD_UPPER_BOUND + 1);
 
         assertThrows(IllegalArgumentException.class, belowLower::validate);
         assertThrows(IllegalArgumentException.class, aboveUpper::validate);

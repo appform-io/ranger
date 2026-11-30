@@ -14,7 +14,8 @@ public class TimeBasedWeightEnricher<T> implements WeightEnricher<T> {
     /**
      * Creates a linear warm-up enricher that measures node age against the system UTC clock.
      *
-     * @param minNodeAgeMs healthy age at full weight; zero disables warm-up
+     * @param minNodeAgeMs fallback healthy age at full weight for nodes that publish no warm-up duration;
+     *                     zero disables warm-up for those nodes
      * @throws IllegalArgumentException if the duration is negative
      */
     public TimeBasedWeightEnricher(final long minNodeAgeMs) {
@@ -24,7 +25,8 @@ public class TimeBasedWeightEnricher<T> implements WeightEnricher<T> {
     /**
      * Creates a linear warm-up enricher that measures node age against the given clock.
      *
-     * @param minNodeAgeMs healthy age at full weight; zero disables warm-up
+     * @param minNodeAgeMs fallback healthy age at full weight for nodes that publish no warm-up duration;
+     *                     zero disables warm-up for those nodes
      * @param clock the time source used to compute healthy age
      * @throws IllegalArgumentException if the duration is negative
      * @throws NullPointerException if the clock is null
@@ -38,7 +40,8 @@ public class TimeBasedWeightEnricher<T> implements WeightEnricher<T> {
     }
 
     /**
-     * Returns the healthy age fraction, clamped to [0, 1].
+     * Returns the healthy age fraction, clamped to [0, 1], using the node's published warm-up duration
+     * when present and the configured fallback otherwise.
      * Future timestamps receive zero weight during warm-up. A zero timestamp is
      * interpreted as the Unix epoch, preserving the existing timestamp convention.
      *
@@ -47,9 +50,6 @@ public class TimeBasedWeightEnricher<T> implements WeightEnricher<T> {
      */
     @Override
     public double enrichWeight(final ServiceNode<T> node) {
-        if (minNodeAgeMs == 0) {
-            return 1.0;
-        }
         return WarmupProgress.of(node, clock.millis(), minNodeAgeMs);
     }
 }
