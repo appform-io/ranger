@@ -66,7 +66,8 @@ class WeightedSelectorsClockTest {
         final List<ServiceNode<TestNodeData>> empty = List.of();
 
         assertThrows(IllegalArgumentException.class, () -> selector.select(empty));
-        assertThrows(NullPointerException.class, () -> new IterativeWeightedSelector<>(warmupEnrichers(), null));
+        final var enrichers = warmupEnrichers();
+        assertThrows(NullPointerException.class, () -> new IterativeWeightedSelector<>(enrichers, null));
     }
 
     @Test

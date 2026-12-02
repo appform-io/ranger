@@ -170,10 +170,10 @@ class ServiceProviderTest {
 
     @Test
     void testProviderRejectsOutOfRangeWarmupDuration() {
-        Assertions.assertThrows(IllegalArgumentException.class,
-                                () -> providerBuilder().withWarmupDurationMs(-1L).build());
-        Assertions.assertThrows(IllegalArgumentException.class,
-                                () -> providerBuilder().withWarmupDurationMs(600_001L).build());
+        val negative = providerBuilder().withWarmupDurationMs(-1L);
+        val tooLong = providerBuilder().withWarmupDurationMs(600_001L);
+        Assertions.assertThrows(IllegalArgumentException.class, negative::build);
+        Assertions.assertThrows(IllegalArgumentException.class, tooLong::build);
     }
 
     private static TestServiceProviderBuilder<TestNodeData> providerBuilder() {

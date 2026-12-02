@@ -41,7 +41,7 @@ public class WeightedNodeSelectorConfig extends NodeSelectorConfig {
      * @deprecated callees should publish their own warm-up duration; this fallback will be removed in the
      * next major release
      */
-    @Deprecated
+    @Deprecated(since = "1.1.4", forRemoval = true)
     @Min(0)
     @Max(ServiceNode.MAX_WARMUP_DURATION_MS)
     @Builder.Default
