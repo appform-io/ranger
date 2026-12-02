@@ -57,6 +57,7 @@ public class ServiceNode<T> {
      * @param healthySinceTimeStamp the time the node became healthy in epoch milliseconds
      * @param portScheme the port scheme
      */
+    @SuppressWarnings("java:S107") // kept for source compatibility with existing callers
     public ServiceNode(final String host,
                        final int port,
                        final double routingWeight,
