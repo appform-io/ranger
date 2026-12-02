@@ -11,7 +11,7 @@ import java.util.List;
  * @deprecated the selector picks probabilistically from a sampled pair rather than comparing
  *             weights; use {@link PairwiseProbabilisticWeightedSelector} instead.
  */
-@Deprecated(since = "1.1.4", forRemoval = true)
+@Deprecated(since = "1.1.5", forRemoval = true)
 public class TwoNodeComparisonWeightedSelector<T> extends PairwiseProbabilisticWeightedSelector<T> {
 
     /**
