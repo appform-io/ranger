@@ -24,7 +24,6 @@ import static io.appform.ranger.core.finder.nodeselector.WeightedRandomServiceNo
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-// weightBoostMultiplier was removed; ignore it so existing configs that still set it keep deserializing.
 @JsonIgnoreProperties({"weightBoostMultiplier"})
 @JsonTypeName("weighted")
 @JsonTypeInfo(use = JsonTypeInfo.Id.NAME, property = "type", requireTypeIdForSubtypes = OptBoolean.FALSE)

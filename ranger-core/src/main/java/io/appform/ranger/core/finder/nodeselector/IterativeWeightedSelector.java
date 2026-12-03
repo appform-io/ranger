@@ -3,6 +3,7 @@ package io.appform.ranger.core.finder.nodeselector;
 import io.appform.ranger.core.finder.nodeselector.weightenricher.WeightEnricher;
 import io.appform.ranger.core.model.ServiceNode;
 import lombok.extern.slf4j.Slf4j;
+import lombok.val;
 
 import java.time.Clock;
 import java.util.List;
@@ -50,31 +51,31 @@ public class IterativeWeightedSelector<T> extends AbstractWeightedSelector<T> {
     @Override
     @SuppressWarnings("java:S2245")
     public ServiceNode<T> select(final List<ServiceNode<T>> serviceNodes) {
-        final var nodeCount = serviceNodes.size();
+        val nodeCount = serviceNodes.size();
         if (nodeCount == 0) {
             throw new IllegalArgumentException("serviceNodes must not be empty");
         }
-        final var cumulativeWeights = new double[nodeCount];
+        val cumulativeWeights = new double[nodeCount];
         double totalWeight = 0.0;
 
         for (int i = 0; i < nodeCount; i++) {
-            final var node = serviceNodes.get(i);
-            final var adjustedWeight = adjustWeight(node);
+            val node = serviceNodes.get(i);
+            val adjustedWeight = adjustWeight(node);
             totalWeight += adjustedWeight;
             cumulativeWeights[i] = totalWeight;
         }
 
-        final var random = ThreadLocalRandom.current();
+        val random = ThreadLocalRandom.current();
         if (totalWeight == 0.0) {
             warnAllZeroWeights(nodeCount);
             return serviceNodes.get(random.nextInt(nodeCount));
         }
-        final var randomValue = random.nextDouble(totalWeight);
+        val randomValue = random.nextDouble(totalWeight);
         // Find the first strictly greater cumulative weight, skipping zero-weight intervals.
         int low = 0;
         int high = nodeCount - 1;
         while (low < high) {
-            final var middle = low + (high - low) / 2;
+            val middle = low + (high - low) / 2;
             if (cumulativeWeights[middle] <= randomValue) {
                 low = middle + 1;
             } else {
@@ -86,8 +87,8 @@ public class IterativeWeightedSelector<T> extends AbstractWeightedSelector<T> {
     }
 
     private void warnAllZeroWeights(final int nodeCount) {
-        final var now = clock.millis();
-        final var last = lastZeroWeightWarnMs.get();
+        val now = clock.millis();
+        val last = lastZeroWeightWarnMs.get();
         if (now - last >= ZERO_WEIGHT_WARN_INTERVAL_MS && lastZeroWeightWarnMs.compareAndSet(last, now)) {
             log.warn("All {} eligible nodes have zero adjusted weight; falling back to uniform random selection",
                      nodeCount);

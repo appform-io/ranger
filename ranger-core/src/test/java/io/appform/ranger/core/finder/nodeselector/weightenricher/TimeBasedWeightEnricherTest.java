@@ -2,6 +2,7 @@ package io.appform.ranger.core.finder.nodeselector.weightenricher;
 
 import io.appform.ranger.core.model.ServiceNode;
 import io.appform.ranger.core.units.TestNodeData;
+import lombok.val;
 import org.junit.jupiter.api.Test;
 
 import java.time.Clock;
@@ -19,7 +20,7 @@ class TimeBasedWeightEnricherTest {
 
     @Test
     void weightGrowsLinearlyWithHealthyAgeMeasuredByInjectedClock() {
-        final var enricher = new TimeBasedWeightEnricher<TestNodeData>(WARMUP_MS, FIXED_CLOCK);
+        val enricher = new TimeBasedWeightEnricher<TestNodeData>(WARMUP_MS, FIXED_CLOCK);
 
         assertEquals(0.0, enricher.enrichWeight(nodeHealthySince(NOW_MS)));
         assertEquals(0.25, enricher.enrichWeight(nodeHealthySince(NOW_MS - 15_000L)));
@@ -30,14 +31,14 @@ class TimeBasedWeightEnricherTest {
 
     @Test
     void futureHealthyTimestampGetsZeroWeight() {
-        final var enricher = new TimeBasedWeightEnricher<TestNodeData>(WARMUP_MS, FIXED_CLOCK);
+        val enricher = new TimeBasedWeightEnricher<TestNodeData>(WARMUP_MS, FIXED_CLOCK);
 
         assertEquals(0.0, enricher.enrichWeight(nodeHealthySince(NOW_MS + 5_000L)));
     }
 
     @Test
     void zeroDurationDisablesWarmup() {
-        final var enricher = new TimeBasedWeightEnricher<TestNodeData>(0L, FIXED_CLOCK);
+        val enricher = new TimeBasedWeightEnricher<TestNodeData>(0L, FIXED_CLOCK);
 
         assertEquals(1.0, enricher.enrichWeight(nodeHealthySince(NOW_MS + 5_000L)));
     }
@@ -50,7 +51,7 @@ class TimeBasedWeightEnricherTest {
 
     @Test
     void nodePublishedDurationOverridesCallerFallback() {
-        final var enricher = new TimeBasedWeightEnricher<TestNodeData>(WARMUP_MS, FIXED_CLOCK);
+        val enricher = new TimeBasedWeightEnricher<TestNodeData>(WARMUP_MS, FIXED_CLOCK);
 
         assertEquals(0.25, enricher.enrichWeight(node(NOW_MS - 30_000L, 120_000L)));
         // A callee that publishes zero opts out even when the caller's fallback is non-zero.
@@ -59,14 +60,14 @@ class TimeBasedWeightEnricherTest {
 
     @Test
     void nodePublishedDurationAppliesWhenCallerFallbackDisablesWarmup() {
-        final var enricher = new TimeBasedWeightEnricher<TestNodeData>(0L, FIXED_CLOCK);
+        val enricher = new TimeBasedWeightEnricher<TestNodeData>(0L, FIXED_CLOCK);
 
         assertEquals(0.5, enricher.enrichWeight(node(NOW_MS - 30_000L, WARMUP_MS)));
     }
 
     @Test
     void invalidOrMissingPublishedDurationFallsBackOrIsCapped() {
-        final var enricher = new TimeBasedWeightEnricher<TestNodeData>(WARMUP_MS, FIXED_CLOCK);
+        val enricher = new TimeBasedWeightEnricher<TestNodeData>(WARMUP_MS, FIXED_CLOCK);
 
         assertEquals(0.5, enricher.enrichWeight(node(NOW_MS - 30_000L, null)));
         assertEquals(0.5, enricher.enrichWeight(node(NOW_MS - 30_000L, -1L)));
