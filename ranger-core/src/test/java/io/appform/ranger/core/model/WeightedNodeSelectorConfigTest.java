@@ -3,6 +3,7 @@ package io.appform.ranger.core.model;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.exc.InvalidTypeIdException;
 import com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException;
+import lombok.val;
 import org.junit.jupiter.api.Test;
 
 import static io.appform.ranger.core.finder.nodeselector.WeightedRandomServiceNodeSelector.DEFAULT_MIN_NODE_AGE;
@@ -21,18 +22,18 @@ class WeightedNodeSelectorConfigTest {
 
     @Test
     void deserializesPolymorphicallyFromWeightedType() throws Exception {
-        final var config = mapper.readValue(
+        val config = mapper.readValue(
                 "{\"type\":\"weighted\",\"minNodeAgeMs\":30000,\"weightedSelectionThreshold\":5}",
                 NodeSelectorConfig.class);
 
-        final var weighted = assertInstanceOf(WeightedNodeSelectorConfig.class, config);
+        val weighted = assertInstanceOf(WeightedNodeSelectorConfig.class, config);
         assertEquals(30_000L, weighted.getMinNodeAgeMs());
         assertEquals(5, weighted.getWeightedSelectionThreshold());
     }
 
     @Test
     void appliesDefaultsWhenFieldsAreAbsent() throws Exception {
-        final var weighted = assertInstanceOf(
+        val weighted = assertInstanceOf(
                 WeightedNodeSelectorConfig.class,
                 mapper.readValue("{\"type\":\"weighted\"}", NodeSelectorConfig.class));
 
@@ -42,7 +43,7 @@ class WeightedNodeSelectorConfigTest {
 
     @Test
     void ignoresRemovedWeightBoostMultiplier() throws Exception {
-        final var config = mapper.readValue(
+        val config = mapper.readValue(
                 "{\"type\":\"weighted\",\"minNodeAgeMs\":30000,\"weightBoostMultiplier\":2.5}",
                 NodeSelectorConfig.class);
 
@@ -57,7 +58,7 @@ class WeightedNodeSelectorConfigTest {
 
     @Test
     void deserializesConcreteTypeWithoutTypeProperty() throws Exception {
-        final var config = mapper.readValue("{\"minNodeAgeMs\":30000}", WeightedNodeSelectorConfig.class);
+        val config = mapper.readValue("{\"minNodeAgeMs\":30000}", WeightedNodeSelectorConfig.class);
 
         assertEquals(30_000L, config.getMinNodeAgeMs());
         assertEquals(DEFAULT_WEIGHTED_SELECTION_MIN_NODES_THRESHOLD, config.getWeightedSelectionThreshold());
@@ -77,12 +78,12 @@ class WeightedNodeSelectorConfigTest {
 
     @Test
     void roundTripsThroughAbstractType() throws Exception {
-        final var original = WeightedNodeSelectorConfig.builder()
+        val original = WeightedNodeSelectorConfig.builder()
                 .minNodeAgeMs(45_000L)
                 .weightedSelectionThreshold(7)
                 .build();
 
-        final var json = mapper.writeValueAsString(original);
+        val json = mapper.writeValueAsString(original);
 
         assertEquals(original, mapper.readValue(json, NodeSelectorConfig.class));
     }
@@ -97,8 +98,8 @@ class WeightedNodeSelectorConfigTest {
 
     @Test
     void validateRejectsMinNodeAgeOutsideBounds() {
-        final var belowLower = config(-1L, WEIGHTED_SELECTION_THRESHOLD_LOWER_BOUND);
-        final var aboveUpper = config(MAX_WARMUP_DURATION_MS + 1, WEIGHTED_SELECTION_THRESHOLD_LOWER_BOUND);
+        val belowLower = config(-1L, WEIGHTED_SELECTION_THRESHOLD_LOWER_BOUND);
+        val aboveUpper = config(MAX_WARMUP_DURATION_MS + 1, WEIGHTED_SELECTION_THRESHOLD_LOWER_BOUND);
 
         assertThrows(IllegalArgumentException.class, belowLower::validate);
         assertThrows(IllegalArgumentException.class, aboveUpper::validate);
@@ -106,8 +107,8 @@ class WeightedNodeSelectorConfigTest {
 
     @Test
     void validateRejectsThresholdOutsideBounds() {
-        final var belowLower = config(0L, WEIGHTED_SELECTION_THRESHOLD_LOWER_BOUND - 1);
-        final var aboveUpper = config(0L, WEIGHTED_SELECTION_THRESHOLD_UPPER_BOUND + 1);
+        val belowLower = config(0L, WEIGHTED_SELECTION_THRESHOLD_LOWER_BOUND - 1);
+        val aboveUpper = config(0L, WEIGHTED_SELECTION_THRESHOLD_UPPER_BOUND + 1);
 
         assertThrows(IllegalArgumentException.class, belowLower::validate);
         assertThrows(IllegalArgumentException.class, aboveUpper::validate);

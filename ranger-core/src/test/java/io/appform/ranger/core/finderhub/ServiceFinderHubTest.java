@@ -72,7 +72,7 @@ class ServiceFinderHubTest {
 
     @Test
     void testTimeoutOnHubStartup() {
-        var testServiceFinderHub = new TestServiceFinderHubBuilder()
+        val testServiceFinderHub = new TestServiceFinderHubBuilder()
                 .withServiceDataSource(new DynamicDataSource(Lists.newArrayList(new Service("NS", "SERVICE"))))
                 .withServiceFinderFactory(new TestServiceFinderFactory())
                 .withRefreshFrequencyMs(5_000)
@@ -120,12 +120,8 @@ class ServiceFinderHubTest {
                 })
                 .build());
         serviceFinderHub.start();
-        try {
-            serviceFinderHub.buildFinder(new Service("NS", "SERVICE_NAME")).join();
-            Assertions.fail("Exception should have been thrown");
-        } catch (Exception exception) {
-            Assertions.assertTrue(exception instanceof UnsupportedOperationException, "Unsupported exception should be thrown");
-        }
+        Assertions.assertThrows(UnsupportedOperationException.class,
+                () -> serviceFinderHub.buildFinder(new Service("NS", "SERVICE_NAME")).join());
     }
 
     @Test
@@ -185,9 +181,9 @@ class ServiceFinderHubTest {
                                         })
                                         .build());
         serviceFinderHubVaryingWeights.start();
-        final var preRegisteredServiceFinder = serviceFinderHubVaryingWeights.finder(new Service("NS", "PRE_REGISTERED_SERVICE"))
+        val preRegisteredServiceFinder = serviceFinderHubVaryingWeights.finder(new Service("NS", "PRE_REGISTERED_SERVICE"))
                 .orElseThrow(() -> new IllegalStateException("Finder should be present"));
-        final var all = preRegisteredServiceFinder.getAll(null);
+        val all = preRegisteredServiceFinder.getAll(null);
         Assertions.assertEquals(2, all.size());
         int iterations = 10000;
         Map<String, Integer> selectionCounts = new HashMap<>();
@@ -225,8 +221,8 @@ class ServiceFinderHubTest {
     void testWeightedNodeSelectionAboveThresholdWithVaryingWeights() {
         // Twelve nodes exceed the configured threshold of ten, exercising two-node selection.
         // HOST is sampled with probability 2/12, then beats a weight-0.5 peer with probability 1/1.5.
-        final var nodeCount = 12;
-        final var expectedProbHost = (2.0 / 12) * (1.0 / 1.5);
+        val nodeCount = 12;
+        val expectedProbHost = (2.0 / 12) * (1.0 / 1.5);
         final ServiceFinderHub<TestNodeData, MapBasedServiceRegistry<TestNodeData>> serviceFinderHubVaryingWeights =
                 new ServiceFinderHub<>(
                         new DynamicDataSource(Lists.newArrayList(new Service("NS", "PRE_REGISTERED_SERVICE"))),
@@ -247,10 +243,10 @@ class ServiceFinderHubTest {
                                                     final Deserializer<TestNodeData> deserializer)
                                                     throws CommunicationException {
 
-                                                final var list = new ArrayList<ServiceNode<TestNodeData>>();
+                                                val list = new ArrayList<ServiceNode<TestNodeData>>();
                                                 for (int i = 0; i < nodeCount; i++) {
-                                                    final var host = i == 0 ? "HOST" : "HOST" + i;
-                                                    final var weight = i == 0 ? 1.0 : 0.5;
+                                                    val host = i == 0 ? "HOST" : "HOST" + i;
+                                                    val weight = i == 0 ? 1.0 : 0.5;
                                                     list.add(new ServiceNode<>(host, i, weight,
                                                                                TestNodeData.builder().shardId(1).build(),
                                                                                HealthcheckStatus.healthy, Long.MAX_VALUE,
@@ -282,25 +278,25 @@ class ServiceFinderHubTest {
                                         .build());
         try {
             serviceFinderHubVaryingWeights.start();
-            final var finder = serviceFinderHubVaryingWeights.finder(new Service("NS", "PRE_REGISTERED_SERVICE"))
+            val finder = serviceFinderHubVaryingWeights.finder(new Service("NS", "PRE_REGISTERED_SERVICE"))
                     .orElseThrow(() -> new IllegalStateException("Finder should be present"));
             Assertions.assertEquals(nodeCount, finder.getAll(null).size());
-            final var iterations = 10000;
-            final var selectionCounts = new HashMap<String, Integer>();
+            val iterations = 10000;
+            val selectionCounts = new HashMap<String, Integer>();
             for (int i = 0; i < iterations; i++) {
-                final var selectedNode = finder.get(null, (criteria, serviceRegistry) -> serviceRegistry.nodeList());
+                val selectedNode = finder.get(null, (criteria, serviceRegistry) -> serviceRegistry.nodeList());
                 Assertions.assertTrue(selectedNode.isPresent(), "Node should be selected");
-                final var host = selectedNode.get().getHost();
+                val host = selectedNode.get().getHost();
                 selectionCounts.put(host, selectionCounts.getOrDefault(host, 0) + 1);
             }
 
-            final var tolerance = 0.02;
+            val tolerance = 0.02;
             // All other nodes have identical weights and split the remaining probability equally.
-            final var expectedProbOtherHost = (1.0 - expectedProbHost) / (nodeCount - 1);
+            val expectedProbOtherHost = (1.0 - expectedProbHost) / (nodeCount - 1);
             for (int i = 0; i < nodeCount; i++) {
-                final var host = i == 0 ? "HOST" : "HOST" + i;
-                final var expectedProbability = i == 0 ? expectedProbHost : expectedProbOtherHost;
-                final var probability = selectionCounts.getOrDefault(host, 0) / (double) iterations;
+                val host = i == 0 ? "HOST" : "HOST" + i;
+                val expectedProbability = i == 0 ? expectedProbHost : expectedProbOtherHost;
+                val probability = selectionCounts.getOrDefault(host, 0) / (double) iterations;
                 Assertions.assertTrue(Math.abs(probability - expectedProbability) < tolerance,
                                       "Probability for " + host + " is not within expected tolerance");
             }
@@ -369,9 +365,9 @@ class ServiceFinderHubTest {
                                         })
                                         .build());
         serviceFinderHubVaryingNodeAge.start();
-        final var preRegisteredServiceFinder = serviceFinderHubVaryingNodeAge.finder(new Service("NS", "PRE_REGISTERED_SERVICE"))
+        val preRegisteredServiceFinder = serviceFinderHubVaryingNodeAge.finder(new Service("NS", "PRE_REGISTERED_SERVICE"))
                 .orElseThrow(() -> new IllegalStateException("Finder should be present"));
-        final var all = preRegisteredServiceFinder.getAll(null);
+        val all = preRegisteredServiceFinder.getAll(null);
         Assertions.assertEquals(2, all.size());
         int iterations = 10000;
         Map<String, Integer> selectionCounts = new HashMap<>();

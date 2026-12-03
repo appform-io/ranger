@@ -15,6 +15,7 @@
  */
 package io.appform.ranger.core.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import io.appform.ranger.core.healthcheck.HealthcheckStatus;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -25,6 +26,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
+@JsonIgnoreProperties(ignoreUnknown = true)
 public class ServiceNode<T> {
     /** Longest supported warm-up duration (10 minutes), for both published and fallback values. */
     public static final long MAX_WARMUP_DURATION_MS = 600_000L;

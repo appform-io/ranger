@@ -3,6 +3,7 @@ package io.appform.ranger.core.finder.nodeselector;
 import io.appform.ranger.core.model.ServiceNode;
 import io.appform.ranger.core.model.WeightedNodeSelectorConfig;
 import io.appform.ranger.core.units.TestNodeData;
+import lombok.val;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -16,14 +17,14 @@ class ServiceNodeSelectorFactoryTest {
 
     @Test
     void createsWeightedSelectorForWeightedConfig() {
-        final var selector = ServiceNodeSelectorFactory.<TestNodeData>create(new WeightedNodeSelectorConfig());
+        val selector = ServiceNodeSelectorFactory.<TestNodeData>create(new WeightedNodeSelectorConfig());
 
         assertInstanceOf(WeightedRandomServiceNodeSelector.class, selector);
     }
 
     @Test
     void createsIndependentInstancesOnEachCall() {
-        final var config = new WeightedNodeSelectorConfig();
+        val config = new WeightedNodeSelectorConfig();
 
         assertNotSame(ServiceNodeSelectorFactory.<TestNodeData>create(config),
                       ServiceNodeSelectorFactory.<TestNodeData>create(config));
@@ -31,13 +32,13 @@ class ServiceNodeSelectorFactoryTest {
 
     @Test
     void createdSelectorSelectsFromGivenNodes() {
-        final var node = ServiceNode.<TestNodeData>builder()
+        val node = ServiceNode.<TestNodeData>builder()
                 .host("localhost")
                 .port(8080)
                 .routingWeight(1.0)
                 .healthySinceTimeStamp(0L)
                 .build();
-        final var selector = ServiceNodeSelectorFactory.<TestNodeData>create(new WeightedNodeSelectorConfig());
+        val selector = ServiceNodeSelectorFactory.<TestNodeData>create(new WeightedNodeSelectorConfig());
 
         assertSame(node, selector.select(List.of(node)));
     }
@@ -49,7 +50,7 @@ class ServiceNodeSelectorFactoryTest {
 
     @Test
     void rejectsOutOfBoundsConfig() {
-        final var config = WeightedNodeSelectorConfig.builder()
+        val config = WeightedNodeSelectorConfig.builder()
                 .minNodeAgeMs(ServiceNode.MAX_WARMUP_DURATION_MS + 1)
                 .build();
 
@@ -59,7 +60,7 @@ class ServiceNodeSelectorFactoryTest {
     @Test
     @SuppressWarnings("deprecation")
     void deprecatedTwoNodeComparisonAliasIsPairwiseSelector() {
-        final var selector = new TwoNodeComparisonWeightedSelector<TestNodeData>(List.of());
+        val selector = new TwoNodeComparisonWeightedSelector<TestNodeData>(List.of());
 
         assertInstanceOf(PairwiseProbabilisticWeightedSelector.class, selector);
     }

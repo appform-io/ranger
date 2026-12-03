@@ -1,14 +1,14 @@
 package io.appform.ranger.core.finder.nodeselector;
 
 import io.appform.ranger.core.model.ServiceNode;
+import lombok.experimental.UtilityClass;
+import lombok.val;
 
 import static io.appform.ranger.core.model.ServiceNode.MAX_WARMUP_DURATION_MS;
 
 /** Linear warm-up progress of a node, based on how long it has been healthy. */
-public final class WarmupProgress {
-
-    private WarmupProgress() {
-    }
+@UtilityClass
+public class WarmupProgress {
 
     /**
      * Returns the node's healthy age as a fraction of its warm-up duration, clamped to [0, 1].
@@ -21,18 +21,18 @@ public final class WarmupProgress {
      * @return the warm-up progress, or one when warm-up is disabled
      */
     public static double of(final ServiceNode<?> node, final long nowMs, final long fallbackDurationMs) {
-        final var warmupDurationMs = durationMs(node, fallbackDurationMs);
+        val warmupDurationMs = durationMs(node, fallbackDurationMs);
         if (warmupDurationMs <= 0) {
             return 1.0;
         }
         // Subtract as doubles to avoid overflow for extreme timestamps.
-        final var healthyAgeMs = Math.max(0.0, (double) nowMs - node.getHealthySinceTimeStamp());
+        val healthyAgeMs = Math.max(0.0, (double) nowMs - node.getHealthySinceTimeStamp());
         return Math.min(1.0, healthyAgeMs / warmupDurationMs);
     }
 
     // Published values come off the wire: negative means not published, oversized values are capped.
     private static long durationMs(final ServiceNode<?> node, final long fallbackDurationMs) {
-        final var published = node.getWarmupDurationMs();
+        val published = node.getWarmupDurationMs();
         if (published == null || published < 0) {
             return fallbackDurationMs;
         }
