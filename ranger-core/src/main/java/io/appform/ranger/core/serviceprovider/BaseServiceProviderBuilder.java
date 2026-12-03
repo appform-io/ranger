@@ -40,9 +40,9 @@ import lombok.val;
 
 import java.util.Collections;
 import java.util.List;
-import java.util.Objects;
 import java.util.function.Consumer;
-import java.util.function.Supplier;
+
+import static io.appform.ranger.core.model.ServiceNode.MAX_WARMUP_DURATION_MS;
 
 @Slf4j
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
@@ -56,6 +56,7 @@ public abstract class BaseServiceProviderBuilder<T, B extends BaseServiceProvide
     protected int port;
     protected String portScheme;
     protected T nodeData;
+    protected Long warmupDurationMs;
     protected int healthUpdateIntervalMs;
     protected int staleUpdateThresholdMs;
     protected NodeDataSink<T, S> nodeDataSource = null;
@@ -100,6 +101,18 @@ public abstract class BaseServiceProviderBuilder<T, B extends BaseServiceProvide
 
     public B withNodeData(T nodeData) {
         this.nodeData = nodeData;
+        return (B)this;
+    }
+
+    /**
+     * Publishes this node's warm-up duration so every caller ramps traffic to it the same way.
+     *
+     * @param warmupDurationMs healthy age at full weight, between 0 and 600000; zero disables warm-up,
+     *                         null leaves it to each caller's fallback
+     * @return builder for next call
+     */
+    public B withWarmupDurationMs(final Long warmupDurationMs) {
+        this.warmupDurationMs = warmupDurationMs;
         return (B)this;
     }
 
@@ -180,6 +193,9 @@ public abstract class BaseServiceProviderBuilder<T, B extends BaseServiceProvide
         Preconditions.checkNotNull(healthUpdateHandler);
         Preconditions.checkArgument(port > 0);
         Preconditions.checkArgument(!healthchecks.isEmpty() || !isolatedMonitors.isEmpty());
+        Preconditions.checkArgument(warmupDurationMs == null
+                                            || (warmupDurationMs >= 0 && warmupDurationMs <= MAX_WARMUP_DURATION_MS),
+                                    "warmupDurationMs must be between 0 and %s", MAX_WARMUP_DURATION_MS);
 
         if (healthUpdateIntervalMs < 1000 || healthUpdateIntervalMs > 20000) {
             log.warn("Health update interval for {} should be between 1000ms and 20000ms. Current value: {} ms. " +
@@ -220,6 +236,7 @@ public abstract class BaseServiceProviderBuilder<T, B extends BaseServiceProvide
           .port(port)
           .portScheme(portScheme)
           .nodeData(nodeData)
+          .warmupDurationMs(warmupDurationMs)
           .build();
         val serviceProvider = new ServiceProvider<>(service, serviceNode,
                                                     serializer,

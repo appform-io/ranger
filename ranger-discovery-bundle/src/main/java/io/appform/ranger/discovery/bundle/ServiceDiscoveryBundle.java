@@ -310,6 +310,7 @@ public abstract class ServiceDiscoveryBundle<T extends Configuration> implements
                 })
                 .withPortScheme(portScheme)
                 .withNodeData(nodeInfo)
+                .withWarmupDurationMs(serviceDiscoveryConfiguration.getWarmupDurationMs())
                 .withHostname(hostname)
                 .withPort(port)
                 .withHealthcheck(new InternalHealthChecker(healthchecks))
