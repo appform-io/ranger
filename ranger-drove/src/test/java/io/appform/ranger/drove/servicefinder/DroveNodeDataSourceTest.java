@@ -31,6 +31,7 @@ import java.util.List;
 import java.util.Map;
 
 import static com.phonepe.drove.models.application.PortType.TCP;
+import static io.appform.ranger.drove.Constants.DROVE_WARMUP_DURATION_TAG;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
@@ -85,6 +86,22 @@ class DroveNodeDataSourceTest {
         assertNotNull(res);
         assertEquals(2, res.size());
         ds.stop();
+    }
+
+    @Test
+    void testWarmupDurationTagIsPublishedOnNode() {
+        val deserializer = new DNodeDataDeserializer();
+        val host = List.of(new ExposedAppInfo.ExposedHost("h1", 100, TCP));
+
+        assertEquals(30_000L, deserializer.deserialize(List.of(appInfo(Map.of(DROVE_WARMUP_DURATION_TAG, "30000"), host)))
+                .get(0).getWarmupDurationMs());
+        assertNull(deserializer.deserialize(List.of(appInfo(Map.of(), host))).get(0).getWarmupDurationMs());
+        assertNull(deserializer.deserialize(List.of(appInfo(Map.of(DROVE_WARMUP_DURATION_TAG, "abc"), host)))
+                .get(0).getWarmupDurationMs());
+    }
+
+    private static ExposedAppInfo appInfo(final Map<String, String> tags, final List<ExposedAppInfo.ExposedHost> hosts) {
+        return new ExposedAppInfo("TEST_APP", "A1", "xx.x.xx", tags, hosts);
     }
 
     @Test
