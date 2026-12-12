@@ -1,7 +1,7 @@
 # Changelog
 All notable changes to this project will be documented in this file.
 
-## [Unreleased]
+## [1.1.5-RC1]
 - Callee-defined warm-up: providers publish `warmupDurationMs` on `ServiceNode` (builder `withWarmupDurationMs`,
   discovery bundle `warmupDurationMs`, Drove tag `drove-warmup-duration`). A node's published value wins over the
   caller's `WeightedNodeSelectorConfig.minNodeAgeMs`.
