@@ -77,7 +77,6 @@ public class ServiceFinderHub<T, R extends ServiceRegistry<T>> {
     private final ExternalTriggeredSignal<Void> stopSignal
             = new ExternalTriggeredSignal<>(() -> null, Collections.emptyList());
 
-    @Getter
     private final List<Signal<Void>> refreshSignals = new ArrayList<>();
 
     @Getter
@@ -157,7 +156,11 @@ public class ServiceFinderHub<T, R extends ServiceRegistry<T>> {
         log.info("Waiting for the service finder hub to start");
         val stopwatch = Stopwatch.createStarted();
         monitorFuture = executorService.submit(this::monitor);
-        refreshSignals.forEach(signal -> signal.registerConsumer(x -> updateAvailable()));
+        refreshSignals.forEach(signal -> {
+            startSignal.registerConsumer(x -> signal.start());
+            signal.registerConsumer(x -> updateAvailable());
+            stopSignal.registerConsumer(x -> signal.stop());
+        });
         startSignal.trigger();
         updateAvailable();
         waitTillHubIsReady();

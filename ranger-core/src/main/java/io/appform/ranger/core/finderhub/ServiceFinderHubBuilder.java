@@ -103,11 +103,9 @@ public abstract class ServiceFinderHubBuilder<T, R extends ServiceRegistry<T>> {
 
         hub.getStartSignal()
                 .registerConsumer(x -> serviceDataSource.start())
-                .registerConsumers(hub.getRefreshSignals().stream().map(rs -> (Consumer<Void>) x -> rs.start()).toList())
                 .registerConsumers(extraStartSignalConsumers);
         hub.getStopSignal()
                 .registerConsumers(extraStopSignalConsumers)
-                .registerConsumers(hub.getRefreshSignals().stream().map(rs -> (Consumer<Void>) x -> rs.stop()).toList())
                 .registerConsumer(x -> serviceDataSource.stop());
         postBuild(hub);
         return hub;
