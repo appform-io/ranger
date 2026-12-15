@@ -34,7 +34,44 @@ import java.util.Set;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 class HttpNodeDataStoreConnectorTest {
-    
+
+    private static final class StubHttpCommunicator implements HttpCommunicator<String> {
+        private final AtomicBoolean healthy;
+
+        StubHttpCommunicator(boolean healthy) {
+            this.healthy = new AtomicBoolean(healthy);
+        }
+
+        void setHealthy(boolean healthy) {
+            this.healthy.set(healthy);
+        }
+
+        @Override
+        public boolean healthy() {
+            return healthy.get();
+        }
+
+        @Override
+        public Set<Service> services() {
+            return Collections.emptySet();
+        }
+
+        @Override
+        public List<ServiceNode<String>> listNodes(Service service, HTTPResponseDataDeserializer<String> deserializer) {
+            return Collections.emptyList();
+        }
+
+        @Override
+        public OkHttpClient getHttpClient() {
+            return null;
+        }
+
+        @Override
+        public void close() {
+            //Nothing to do
+        }
+    }
+
     @Test
     void testHttpNodeDataStoreConnector(){
         val objectMapper = new ObjectMapper();
@@ -82,42 +119,5 @@ class HttpNodeDataStoreConnectorTest {
                 .host("localhost-1")
                 .port(80)
                 .build();
-    }
-
-    private static final class StubHttpCommunicator implements HttpCommunicator<String> {
-        private final AtomicBoolean healthy;
-
-        StubHttpCommunicator(boolean healthy) {
-            this.healthy = new AtomicBoolean(healthy);
-        }
-
-        void setHealthy(boolean healthy) {
-            this.healthy.set(healthy);
-        }
-
-        @Override
-        public boolean healthy() {
-            return healthy.get();
-        }
-
-        @Override
-        public Set<Service> services() {
-            return Collections.emptySet();
-        }
-
-        @Override
-        public List<ServiceNode<String>> listNodes(Service service, HTTPResponseDataDeserializer<String> deserializer) {
-            return Collections.emptyList();
-        }
-
-        @Override
-        public OkHttpClient getHttpClient() {
-            return null;
-        }
-
-        @Override
-        public void close() {
-            //Nothing to do
-        }
     }
 }
