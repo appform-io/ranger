@@ -15,6 +15,7 @@
  */
 package io.appform.ranger.core.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import io.appform.ranger.core.healthcheck.HealthcheckStatus;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -25,7 +26,11 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
+@JsonIgnoreProperties(ignoreUnknown = true)
 public class ServiceNode<T> {
+    /** Longest supported warm-up duration (10 minutes), for both published and fallback values. */
+    public static final long MAX_WARMUP_DURATION_MS = 600_000L;
+
     private String host;
     private int port;
     @Builder.Default
@@ -39,6 +44,33 @@ public class ServiceNode<T> {
     //Can be any scheme that you intend to init.
     @Builder.Default
     private String portScheme = PortSchemes.HTTP;
+    /** Callee-declared healthy age at full warm-up weight; null lets the caller's fallback apply. */
+    private Long warmupDurationMs;
+
+    /**
+     * Creates a node without a callee-declared warm-up duration, preserving the pre-existing constructor.
+     *
+     * @param host the node host
+     * @param port the node port
+     * @param routingWeight the node's relative routing weight
+     * @param nodeData the node data
+     * @param healthcheckStatus the node's health status
+     * @param lastUpdatedTimeStamp the last update time in epoch milliseconds
+     * @param healthySinceTimeStamp the time the node became healthy in epoch milliseconds
+     * @param portScheme the port scheme
+     */
+    @SuppressWarnings("java:S107") // kept for source compatibility with existing callers
+    public ServiceNode(final String host,
+                       final int port,
+                       final double routingWeight,
+                       final T nodeData,
+                       final HealthcheckStatus healthcheckStatus,
+                       final long lastUpdatedTimeStamp,
+                       final long healthySinceTimeStamp,
+                       final String portScheme) {
+        this(host, port, routingWeight, nodeData, healthcheckStatus, lastUpdatedTimeStamp,
+             healthySinceTimeStamp, portScheme, null);
+    }
 
     public ServiceNode(final String host,
                        final int port,

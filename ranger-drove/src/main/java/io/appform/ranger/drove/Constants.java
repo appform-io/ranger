@@ -26,4 +26,6 @@ public class Constants {
    public static final String DROVE_ROUTING_WEIGHT_TAG = "drove-routing-weight";
 
    public static final String DROVE_HEALTHY_SINCE_TAG = "drove-healthy-since";
+
+   public static final String DROVE_WARMUP_DURATION_TAG = "drove-warmup-duration";
 }

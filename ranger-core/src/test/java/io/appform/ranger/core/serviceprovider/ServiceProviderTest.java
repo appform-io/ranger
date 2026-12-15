@@ -33,6 +33,7 @@ import org.junit.jupiter.api.Test;
 class ServiceProviderTest {
 
     static TestNodeData testNodeData = null;
+    static ServiceNode<?> testServiceNode = null;
 
     @SuppressWarnings("unused")
     interface TestSerializer<T> extends Serializer<T> {
@@ -64,6 +65,7 @@ class ServiceProviderTest {
         @Override
         public void updateState(S serializer, ServiceNode<T> serviceNode) {
             testNodeData = serviceNode.getNodeData();
+            testServiceNode = serviceNode;
         }
 
         @Override
@@ -155,6 +157,37 @@ class ServiceProviderTest {
         testProvider.start();
         Assertions.assertNotNull(testNodeData);
         Assertions.assertEquals(1, testNodeData.getShardId());
+    }
+
+    @Test
+    void testProviderPublishesWarmupDuration() {
+        val testProvider = providerBuilder()
+                .withWarmupDurationMs(30_000L)
+                .build();
+        testProvider.start();
+        Assertions.assertEquals(30_000L, testServiceNode.getWarmupDurationMs());
+    }
+
+    @Test
+    void testProviderRejectsOutOfRangeWarmupDuration() {
+        val negative = providerBuilder().withWarmupDurationMs(-1L);
+        val tooLong = providerBuilder().withWarmupDurationMs(600_001L);
+        Assertions.assertThrows(IllegalArgumentException.class, negative::build);
+        Assertions.assertThrows(IllegalArgumentException.class, tooLong::build);
+    }
+
+    private static TestServiceProviderBuilder<TestNodeData> providerBuilder() {
+        return new TestServiceProviderBuilder<>()
+                .withServiceName("test-service")
+                .withNamespace("test")
+                .withHostname("localhost-1")
+                .withPort(9000)
+                .withSerializer(new TestSerializerImpl())
+                .withNodeData(TestNodeData.builder().shardId(1).build())
+                .withHealthcheck(Healthchecks.defaultHealthyCheck())
+                .withHealthUpdateIntervalMs(1000)
+                .healthUpdateHandler(new LastUpdatedHandler<TestNodeData>()
+                                             .setNext(new HealthStatusHandler<TestNodeData>()));
     }
 
 }

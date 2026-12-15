@@ -1,45 +1,77 @@
 package io.appform.ranger.core.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonTypeInfo;
+import com.fasterxml.jackson.annotation.JsonTypeName;
+import com.fasterxml.jackson.annotation.OptBoolean;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
+import lombok.ToString;
 
-import javax.validation.constraints.DecimalMax;
-import javax.validation.constraints.DecimalMin;
 import javax.validation.constraints.Max;
 import javax.validation.constraints.Min;
 
-import static io.appform.ranger.core.finder.nodeselector.WeightedRandomServiceNodeSelector.DEFAULT_BOOST_FACTOR;
 import static io.appform.ranger.core.finder.nodeselector.WeightedRandomServiceNodeSelector.DEFAULT_MIN_NODE_AGE;
 import static io.appform.ranger.core.finder.nodeselector.WeightedRandomServiceNodeSelector.DEFAULT_WEIGHTED_SELECTION_MIN_NODES_THRESHOLD;
 
+/** Configuration for weighted selection using routing weights and linear healthy-age warm-up. */
 @Data
+@EqualsAndHashCode(callSuper = false)
+@ToString(callSuper = false)
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class WeightedNodeSelectorConfig {
+@JsonIgnoreProperties({"weightBoostMultiplier"})
+@JsonTypeName("weighted")
+@JsonTypeInfo(use = JsonTypeInfo.Id.NAME, property = "type", requireTypeIdForSubtypes = OptBoolean.FALSE)
+public class WeightedNodeSelectorConfig extends NodeSelectorConfig {
+    /** Lowest supported {@code weightedSelectionThreshold}. */
+    public static final int WEIGHTED_SELECTION_THRESHOLD_LOWER_BOUND = 1;
+    /** Highest supported {@code weightedSelectionThreshold}. */
+    public static final int WEIGHTED_SELECTION_THRESHOLD_UPPER_BOUND = 50;
+
+    /**
+     * Fallback healthy age at full linear warm-up weight, used only for nodes that do not publish
+     * {@code ServiceNode#warmupDurationMs}; zero disables warm-up for those nodes.
+     *
+     * @deprecated callees should publish their own warm-up duration; this fallback will be removed in the
+     * next major release
+     */
+    @Deprecated(since = "1.1.5", forRemoval = true)
     @Min(0)
-    @Max(600000)
+    @Max(ServiceNode.MAX_WARMUP_DURATION_MS)
+    @Builder.Default
     private long minNodeAgeMs = DEFAULT_MIN_NODE_AGE;
 
-    @DecimalMin("1.0")
-    @DecimalMax("5.0")
-    private double weightBoostMultiplier = DEFAULT_BOOST_FACTOR; // Multiplier applied to node weights for boosting older nodes during selection
-
-    @Min(1)
-    @Max(50)
+    @Min(WEIGHTED_SELECTION_THRESHOLD_LOWER_BOUND)
+    @Max(WEIGHTED_SELECTION_THRESHOLD_UPPER_BOUND)
+    @Builder.Default
     private int weightedSelectionThreshold = DEFAULT_WEIGHTED_SELECTION_MIN_NODES_THRESHOLD;
 
+    /**
+     * Validates the warm-up duration and the threshold for exact pool-wide selection.
+     *
+     * @throws IllegalArgumentException if either setting is outside its supported range
+     */
     public void validate() {
-        if (this.getMinNodeAgeMs() < 0 || this.getMinNodeAgeMs() > 600000) {
-            throw new IllegalArgumentException("minNodeAgeMs must be between 0 and 600000");
+        if (this.getMinNodeAgeMs() < 0 || this.getMinNodeAgeMs() > ServiceNode.MAX_WARMUP_DURATION_MS) {
+            throw new IllegalArgumentException("minNodeAgeMs must be between 0 and "
+                                                       + ServiceNode.MAX_WARMUP_DURATION_MS);
         }
-        if (this.getWeightBoostMultiplier() < 1.0 || this.getWeightBoostMultiplier() > 5.0) {
-            throw new IllegalArgumentException("boostFactor must be between 1.0 and 5.0");
+        if (this.getWeightedSelectionThreshold() < WEIGHTED_SELECTION_THRESHOLD_LOWER_BOUND
+                || this.getWeightedSelectionThreshold() > WEIGHTED_SELECTION_THRESHOLD_UPPER_BOUND) {
+            throw new IllegalArgumentException("weightedSelectionThreshold must be between "
+                                                       + WEIGHTED_SELECTION_THRESHOLD_LOWER_BOUND
+                                                       + " and " + WEIGHTED_SELECTION_THRESHOLD_UPPER_BOUND);
         }
-        if (this.getWeightedSelectionThreshold() < 1 || this.getWeightedSelectionThreshold() > 50) {
-            throw new IllegalArgumentException("weightedSelectionThreshold must be between 1 and 50");
-        }
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    public <R> R accept(final NodeSelectorConfigVisitor<R> visitor) {
+        return visitor.visit(this);
     }
 }
