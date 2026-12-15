@@ -9,6 +9,4 @@ dep
 .java-version
 stage.yml
 .project
-.classpath
-.factorypath
-.settings/
+.settings
