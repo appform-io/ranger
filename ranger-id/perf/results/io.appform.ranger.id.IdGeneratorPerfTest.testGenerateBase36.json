@@ -4,5 +4,5 @@
   "iterations" : 4,
   "threads" : 1,
   "forks" : 3,
-  "mean_ops" : 813337.0747727561
+  "mean_ops" : 809829.9766976419
 }
